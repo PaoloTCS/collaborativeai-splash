@@ -206,7 +206,37 @@
       <p style="color: var(--success); margin-top: 16px;">
         Welcome! You now have access to team resources.
       </p>
-      <button class="logout-btn" onclick="handleLogout()">Sign Out</button>
+      
+      <!-- Development Diary -->
+      <div style="margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <h2 style="font-size: 24px; margin-bottom: 8px; color: var(--text); display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 20px;">📅</span> Our Development Diary
+        </h2>
+        <p style="color: var(--muted); margin-bottom: 24px; font-size: 14px;">
+          Follow our day-to-day journey as we build and iterate on our projects.
+        </p>
+        
+        <!-- Diary Entry -->
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; margin-bottom: 16px; transition: all 150ms ease;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(124,231,255,0.15); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 18px;">
+              📅
+            </div>
+            <div>
+              <div style="font-size: 13px; color: var(--muted); font-weight: 500;">December 11, 2024</div>
+              <div style="font-size: 11px; color: var(--muted); opacity: 0.7;">Today</div>
+            </div>
+          </div>
+          <p style="color: var(--text); line-height: 1.6; font-size: 16px; margin: 0;">
+            We set the site up, then started development on <a href="/projects/maestro-4.html" style="color: var(--accent); text-decoration: none; font-weight: 600; border-bottom: 1px solid rgba(124,231,255,0.3); transition: border-color 150ms ease;" onmouseover="this.style.borderBottomColor='var(--accent)'" onmouseout="this.style.borderBottomColor='rgba(124,231,255,0.3)'">Maestro-4</a>.
+          </p>
+          <a href="/projects/maestro-4.html" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 500; transition: opacity 150ms ease;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+            Learn more about Maestro-4 →
+          </a>
+        </div>
+      </div>
+      
+      <button class="logout-btn" onclick="handleLogout()" style="margin-top: 24px;">Sign Out</button>
     </div>
     
     <div class="footer">
