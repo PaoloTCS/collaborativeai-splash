@@ -11,6 +11,8 @@
       --accent: #7ce7ff;
       --text: #e8ecf1;
       --muted: #9aa6b6;
+      --error: #ff6b6b;
+      --success: #51cf66;
     }
     * { box-sizing: border-box; }
     body {
@@ -65,8 +67,12 @@
       text-decoration: none; font-weight: 600;
       box-shadow: 0 10px 30px rgba(124,231,255,0.35);
       transition: transform 150ms ease, box-shadow 150ms ease;
+      cursor: pointer;
+      border: none;
+      font-size: 16px;
     }
     .cta:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(124,231,255,0.45); }
+    .cta:disabled { opacity: 0.6; cursor: not-allowed; }
     .footer {
       margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted);
       font-size: 14px;
@@ -75,6 +81,88 @@
       width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block;
       box-shadow: 0 0 8px rgba(124,231,255,0.9);
     }
+    
+    /* Login Form Styles */
+    .login-form {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 16px;
+      transition: all 150ms ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 0 0 3px rgba(124,231,255,0.1);
+    }
+    .form-input::placeholder {
+      color: var(--muted);
+    }
+    .error-message {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255,107,107,0.1);
+      border: 1px solid rgba(255,107,107,0.3);
+      border-radius: 8px;
+      color: var(--error);
+      font-size: 14px;
+      display: none;
+    }
+    .error-message.show {
+      display: block;
+    }
+    .success-message {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(81,207,102,0.1);
+      border: 1px solid rgba(81,207,102,0.3);
+      border-radius: 8px;
+      color: var(--success);
+      font-size: 14px;
+      display: none;
+    }
+    .success-message.show {
+      display: block;
+    }
+    .logged-in {
+      display: none;
+    }
+    .logged-in.show {
+      display: block;
+    }
+    .logout-btn {
+      margin-top: 16px;
+      padding: 10px 16px;
+      background: rgba(255,107,107,0.1);
+      border: 1px solid rgba(255,107,107,0.3);
+      color: var(--error);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 150ms ease;
+    }
+    .logout-btn:hover {
+      background: rgba(255,107,107,0.2);
+    }
   </style>
 </head>
 <body>
@@ -82,13 +170,157 @@
     <div class="logo"><span class="orb"></span>Collaborative AI</div>
     <div class="pill"><span class="dot"></span> Building collective intelligence for teams</div>
     <h1>Consensus-grade AI, built collaboratively.</h1>
-    <p>We’re crafting reasoning systems that align experts, compress knowledge, and deliver trustworthy consensus—fast. A launch is on the way.</p>
-    <a class="cta" href="mailto:hello@collaborativeai.ai">Join the early list</a>
+    <p>We're crafting reasoning systems that align experts, compress knowledge, and deliver trustworthy consensus—fast. A launch is on the way.</p>
+    
+    <!-- Public Content -->
+    <div id="publicContent">
+      <a class="cta" href="mailto:hello@collaborativeai.ai">Join the early list</a>
+      
+      <!-- Login Form -->
+      <div class="login-form">
+        <h2 style="font-size: 20px; margin-bottom: 16px;">Team Access</h2>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="passcode">Passcode</label>
+            <input 
+              type="password" 
+              id="passcode" 
+              class="form-input" 
+              placeholder="Enter team passcode"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+          <button type="submit" class="cta" id="loginBtn">Sign In</button>
+          <div class="error-message" id="errorMessage"></div>
+          <div class="success-message" id="successMessage"></div>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Logged In Content -->
+    <div class="logged-in" id="loggedInContent">
+      <div class="success-message show" style="margin-bottom: 20px;">
+        ✓ Successfully authenticated as team member
+      </div>
+      <p style="color: var(--success); margin-top: 16px;">
+        Welcome! You now have access to team resources.
+      </p>
+      <button class="logout-btn" onclick="handleLogout()">Sign Out</button>
+    </div>
+    
     <div class="footer">
       <span>Launching soon at collaborativeai.ai</span>
       <span>•</span>
       <span>Cloudflare-secured</span>
     </div>
   </div>
+
+  <script>
+    // Configure your backend URL here
+    // Update this to match your actual backend URL (e.g., Railway, Render, etc.)
+    const BACKEND_URL = 'https://collaborativ-ai-clean-2-production.up.railway.app';
+    // Alternative: If you have a different backend, update this:
+    // const BACKEND_URL = 'https://your-backend-url.com';
+    
+    // Check auth status on page load
+    async function checkAuthStatus() {
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/auth/team/status`, {
+          method: 'GET',
+          credentials: 'include', // Important for cookies
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.is_team_member) {
+            showLoggedIn();
+          }
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        // Silently fail - user just needs to log in
+      }
+    }
+    
+    async function handleLogin(event) {
+      event.preventDefault();
+      const passcode = document.getElementById('passcode').value;
+      const loginBtn = document.getElementById('loginBtn');
+      const errorMessage = document.getElementById('errorMessage');
+      const successMessage = document.getElementById('successMessage');
+      
+      // Clear previous messages
+      errorMessage.classList.remove('show');
+      successMessage.classList.remove('show');
+      errorMessage.textContent = '';
+      
+      // Disable button
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+      
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/auth/team/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include', // Important for cookies
+          body: JSON.stringify({ passcode }),
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          successMessage.textContent = data.message || 'Login successful!';
+          successMessage.classList.add('show');
+          setTimeout(() => {
+            showLoggedIn();
+          }, 500);
+        } else {
+          errorMessage.textContent = data.detail || 'Invalid passcode. Please try again.';
+          errorMessage.classList.add('show');
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Sign In';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        errorMessage.textContent = 'Connection error. Please check your backend URL configuration.';
+        errorMessage.classList.add('show');
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+      }
+    }
+    
+    async function handleLogout() {
+      try {
+        await fetch(`${BACKEND_URL}/api/auth/team/logout`, {
+          method: 'POST',
+          credentials: 'include',
+        });
+        showLoggedOut();
+      } catch (error) {
+        console.error('Logout error:', error);
+        // Still show logged out UI even if request fails
+        showLoggedOut();
+      }
+    }
+    
+    function showLoggedIn() {
+      document.getElementById('publicContent').style.display = 'none';
+      document.getElementById('loggedInContent').classList.add('show');
+    }
+    
+    function showLoggedOut() {
+      document.getElementById('publicContent').style.display = 'block';
+      document.getElementById('loggedInContent').classList.remove('show');
+      document.getElementById('passcode').value = '';
+      document.getElementById('errorMessage').classList.remove('show');
+      document.getElementById('successMessage').classList.remove('show');
+    }
+    
+    // Check auth status on page load
+    checkAuthStatus();
+  </script>
 </body>
 </html>
